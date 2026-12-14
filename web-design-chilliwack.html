@@ -135,28 +135,14 @@
     }
     .btn-ghost:hover { border-color: rgba(255,255,255,0.5); color: var(--white); }
 
-    /* ─── CITY PHOTO BANNER ─── */
-    .city-photo { margin: 0; background: var(--navy); }
+    /* ─── CITY PHOTO (small) ─── */
+    .city-photo { margin: 2rem 0 0; max-width: 420px; }
     .city-photo img {
-      display: block;
-      width: 100%;
-      height: auto;
-      aspect-ratio: 21 / 9;
-      max-height: 460px;
-      object-fit: cover;
-      object-position: 40% 45%;
+      display: block; width: 100%; height: auto;
+      border-radius: 8px; border: 1px solid var(--border);
+      box-shadow: 0 4px 16px rgba(10,22,40,0.08);
     }
-    .city-photo figcaption {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 0.6rem 2rem;
-      font-size: 0.75rem;
-      color: var(--text-mid);
-      background: var(--white);
-    }
-    @media (max-width: 768px) {
-      .city-photo img { aspect-ratio: 4 / 3; object-position: 35% 50%; }
-    }
+    .city-photo figcaption { font-size: 0.75rem; color: var(--text-mid); margin-top: 0.5rem; }
 
     /* ─── INTRO ─── */
     .section { padding: 5rem 0; }
@@ -517,15 +503,6 @@
     </div>
   </section>
 
-  <!-- CITY PHOTO -->
-  <figure class="city-photo">
-    <picture>
-      <source srcset="/images/chilliwack-mount-cheam.webp" type="image/webp">
-      <img src="/images/chilliwack-mount-cheam.jpg" alt="Snow-capped Mount Cheam rising above farm fields in Chilliwack, BC" width="1261" height="788" loading="lazy" decoding="async">
-    </picture>
-    <figcaption>Mount Cheam from the Chilliwack valley floor.</figcaption>
-  </figure>
-
   <!-- INTRO -->
   <section class="section">
     <div class="container prose">
@@ -609,6 +586,13 @@
         Serving Chilliwack and the surrounding Fraser Valley &mdash; including Abbotsford, Mission, and Langley.
         Run a trades business? See our <a href="/trades.html" style="color:var(--navy);font-weight:500;text-decoration-color:var(--teal);text-underline-offset:3px;">websites for trades</a>, with a free preview of your new site.
       </p>
+      <figure class="city-photo">
+        <picture>
+          <source srcset="/images/chilliwack-mount-cheam.webp" type="image/webp">
+          <img src="/images/chilliwack-mount-cheam.jpg" alt="Snow-capped Mount Cheam rising above farm fields in Chilliwack, BC" width="840" height="525" loading="lazy" decoding="async">
+        </picture>
+        <figcaption>Mount Cheam from the Chilliwack valley floor.</figcaption>
+      </figure>
     </div>
   </section>
 
