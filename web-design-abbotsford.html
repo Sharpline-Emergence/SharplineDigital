@@ -135,6 +135,33 @@
     }
     .btn-ghost:hover { border-color: rgba(255,255,255,0.5); color: var(--white); }
 
+    /* ─── CITY PHOTO BACKGROUND (Who I work with) ─── */
+    .section.photo-bg {
+      background-color: var(--white);
+      background-image:
+        linear-gradient(90deg, rgba(255,255,255,0.86) 0%, rgba(255,255,255,0.74) 55%, rgba(255,255,255,0.35) 100%),
+        url('/images/abbotsford-mount-baker.jpg');
+      background-image:
+        linear-gradient(90deg, rgba(255,255,255,0.86) 0%, rgba(255,255,255,0.74) 55%, rgba(255,255,255,0.35) 100%),
+        image-set(url('/images/abbotsford-mount-baker.webp') type('image/webp'), url('/images/abbotsford-mount-baker.jpg') type('image/jpeg'));
+      background-size: cover;
+      background-position: 55% 60%;
+    }
+    @media (max-width: 768px) {
+      .section.photo-bg {
+        background-image:
+          linear-gradient(rgba(255,255,255,0.8), rgba(255,255,255,0.8)),
+          url('/images/abbotsford-mount-baker.jpg');
+        background-image:
+          linear-gradient(rgba(255,255,255,0.8), rgba(255,255,255,0.8)),
+          image-set(url('/images/abbotsford-mount-baker.webp') type('image/webp'), url('/images/abbotsford-mount-baker.jpg') type('image/jpeg'));
+        background-position: 50% 50%;
+      }
+    }
+
+    .photo-credit { font-size: 0.7rem !important; color: var(--text-mid); margin: 2rem 0 0 !important; opacity: 0.85; }
+    .photo-credit a { color: inherit; text-underline-offset: 2px; }
+
     /* ─── INTRO ─── */
     .section { padding: 5rem 0; }
     .section.alt { background: var(--off-white); }
@@ -550,7 +577,7 @@
   </section>
 
   <!-- WHO WE SERVE -->
-  <section class="section">
+  <section class="section photo-bg">
     <div class="container prose">
       <div class="section-label">Who I work with</div>
       <h2 class="section-title">Websites for Abbotsford's small businesses.</h2>
@@ -568,6 +595,7 @@
       <p style="margin-top:1.5rem;">
         Serving Abbotsford and the surrounding Fraser Valley &mdash; including Chilliwack, Mission, and Langley.
       </p>
+      <p class="photo-credit">Background photo: &ldquo;Mount Baker from near Abbotsford, BC.&rdquo; by Robert Ashworth, <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>. Cropped and faded.</p>
     </div>
   </section>
 
