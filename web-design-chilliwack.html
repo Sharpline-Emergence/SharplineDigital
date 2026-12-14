@@ -135,6 +135,29 @@
     }
     .btn-ghost:hover { border-color: rgba(255,255,255,0.5); color: var(--white); }
 
+    /* ─── CITY PHOTO BANNER ─── */
+    .city-photo { margin: 0; background: var(--navy); }
+    .city-photo img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 21 / 9;
+      max-height: 460px;
+      object-fit: cover;
+      object-position: 40% 45%;
+    }
+    .city-photo figcaption {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0.6rem 2rem;
+      font-size: 0.75rem;
+      color: var(--text-mid);
+      background: var(--white);
+    }
+    @media (max-width: 768px) {
+      .city-photo img { aspect-ratio: 4 / 3; object-position: 35% 50%; }
+    }
+
     /* ─── INTRO ─── */
     .section { padding: 5rem 0; }
     .section.alt { background: var(--off-white); }
@@ -493,6 +516,15 @@
       <a href="#reviews" class="review-badge" data-review-badge aria-label="5.0 out of 5 stars on Google from 2 reviews"><span class="rb-stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span><span><strong data-rb-rating>5.0</strong> on Google &middot; <span data-rb-count>2 reviews</span></span></a>
     </div>
   </section>
+
+  <!-- CITY PHOTO -->
+  <figure class="city-photo">
+    <picture>
+      <source srcset="/images/chilliwack-mount-cheam.webp" type="image/webp">
+      <img src="/images/chilliwack-mount-cheam.jpg" alt="Snow-capped Mount Cheam rising above farm fields in Chilliwack, BC" width="1261" height="788" loading="lazy" decoding="async">
+    </picture>
+    <figcaption>Mount Cheam from the Chilliwack valley floor.</figcaption>
+  </figure>
 
   <!-- INTRO -->
   <section class="section">
