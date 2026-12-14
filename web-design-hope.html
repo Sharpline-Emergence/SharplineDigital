@@ -135,6 +135,30 @@
     }
     .btn-ghost:hover { border-color: rgba(255,255,255,0.5); color: var(--white); }
 
+    /* ─── CITY PHOTO BACKGROUND (Who I work with) ─── */
+    .section.photo-bg {
+      background-color: var(--white);
+      background-image:
+        linear-gradient(90deg, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.84) 55%, rgba(255,255,255,0.45) 100%),
+        url('/images/hope-othello-tunnels.jpg');
+      background-image:
+        linear-gradient(90deg, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.84) 55%, rgba(255,255,255,0.45) 100%),
+        image-set(url('/images/hope-othello-tunnels.webp') type('image/webp'), url('/images/hope-othello-tunnels.jpg') type('image/jpeg'));
+      background-size: cover;
+      background-position: 60% 50%;
+    }
+    @media (max-width: 768px) {
+      .section.photo-bg {
+        background-image:
+          linear-gradient(rgba(255,255,255,0.86), rgba(255,255,255,0.86)),
+          url('/images/hope-othello-tunnels.jpg');
+        background-image:
+          linear-gradient(rgba(255,255,255,0.86), rgba(255,255,255,0.86)),
+          image-set(url('/images/hope-othello-tunnels.webp') type('image/webp'), url('/images/hope-othello-tunnels.jpg') type('image/jpeg'));
+        background-position: 50% 50%;
+      }
+    }
+
     /* ─── INTRO ─── */
     .section { padding: 5rem 0; }
     .section.alt { background: var(--off-white); }
@@ -550,7 +574,7 @@
   </section>
 
   <!-- WHO WE SERVE -->
-  <section class="section">
+  <section class="section photo-bg">
     <div class="container prose">
       <div class="section-label">Who I work with</div>
       <h2 class="section-title">Websites for Hope's small businesses.</h2>
