@@ -1,0 +1,110 @@
+// Sharpline Reviews: the email sender. Paste into a Supabase Edge Function named "reviews", with JWT verification turned OFF.
+// (This file does its own checks: a cron secret for sending, an admin login for admin actions, a private token for email links.)
+// Secrets to add under Edge Functions > Secrets: RESEND_API_KEY and CRON_SECRET.
+const FROM = Deno.env.get("FROM_EMAIL") ?? "reviews@mail.sharplinedigital.com";
+const SITE = Deno.env.get("SITE_URL") ?? "https://sharplinedigital.com/reviews";
+const LIMIT = Number(Deno.env.get("DAILY_LIMIT") ?? 90); // Resend's free plan allows 100 a day; sign-in emails need a few
+const RESEND = Deno.env.get("RESEND_URL") ?? "https://api.resend.com/emails";
+const SENDER = "Sent by Sharpline Digital, PO Box 99900 RPO Southgate, Chilliwack, BC V2P 0E6, hello@sharplinedigital.com, on behalf of";
+const URL_ = Deno.env.get("SUPABASE_URL")!;
+const KEY: string = (() => { try { return JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")!).default; } catch { return undefined; } })() ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const keyHeaders: Record<string, string> = { apikey: KEY, "Content-Type": "application/json", ...(KEY.startsWith("eyJ") ? { Authorization: `Bearer ${KEY}` } : {}) };
+const cors = { "Access-Control-Allow-Origin": new URL(SITE).origin, "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info", "Access-Control-Allow-Methods": "POST, OPTIONS" };
+const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+async function rpc(name: string, args: Record<string, unknown>) {
+  const r = await fetch(`${URL_}/rest/v1/rpc/${name}`, { method: "POST", headers: keyHeaders, body: JSON.stringify(args) });
+  const t = await r.text();
+  if (!r.ok) throw new Error(`${name}: ${t.slice(0, 300)}`);
+  return t ? JSON.parse(t) : null;
+}
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+type Mail = { id: string; step: string; token: string; email: string; name: string; job: string; business: string; reply_to: string; address: string; phone: string | null; template: { s: string; b: string } };
+
+function compose(m: Mail) {
+  const fill = (t: string) => t.replace(/\{(first|business|job)\}/g, (_, k) => k === "first" ? m.name.split(/\s+/)[0] : k === "business" ? m.business : m.job.toLowerCase());
+  const body = fill(m.template.b), go = `${SITE}/go.html?t=${m.token}`, stop = `${SITE}/stop.html?t=${m.token}`, ask = m.step !== "thanks";
+  const who = [m.business, m.address, m.phone, m.reply_to].filter(Boolean).join(", "), sender = `${SENDER} ${m.business}.`;
+  return {
+    from: `"${m.business.replace(/["\\<>\r\n]/g, "")}" <${FROM}>`, to: [m.email], reply_to: m.reply_to, subject: fill(m.template.s).replace(/\s+/g, " "),
+    text: `${body}\n\n${ask ? `Leave a Google review: ${go}\n\n` : ""}--\n${who}\n${sender}\nUnsubscribe: ${stop}`,
+    html: `<div style="font:16px/1.55 Arial,sans-serif;color:#0a1628;max-width:560px;margin:auto;padding:16px"><p style="white-space:pre-line;margin:0 0 20px">${esc(body).replace(/\n/g, "<br>")}</p>` +
+      (ask ? `<p style="margin:0 0 24px"><a href="${go}" style="display:inline-block;background:#2ec4a9;color:#0a1628;font-weight:bold;text-decoration:none;padding:13px 24px;border-radius:4px">Leave a Google review</a></p>` : "") +
+      `<p style="font-size:13px;color:#4b5a6e;border-top:1px solid #d3dde2;padding-top:12px">${esc(who)}<br>${esc(sender)}<br><a href="${stop}" style="color:#4b5a6e">Unsubscribe</a></p></div>`,
+    headers: { "List-Unsubscribe": `<${URL_}/functions/v1/reviews?stop=${m.token}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
+  };
+}
+const post = (mail: unknown, id: string) => fetch(RESEND, { method: "POST", headers: { Authorization: `Bearer ${Deno.env.get("RESEND_API_KEY")}`, "Content-Type": "application/json", "User-Agent": "sharpline-reviews", "Idempotency-Key": id }, body: JSON.stringify(mail) });
+
+async function sendDue() {
+  const due: Mail[] = await rpc("svc_claim", { daily_limit: LIMIT });
+  let sent = 0, failed = 0, halt = "";
+  for (const m of due) {
+    if (halt) { await rpc("svc_finish", { sid: m.id, new_status: "failed", why: halt }); failed++; continue; }
+    try {
+      const r = await post(compose(m), m.id), t = await r.text();
+      if (r.ok) { await rpc("svc_finish", { sid: m.id, new_status: "sent", why: null }); sent++; }
+      else {
+        failed++;
+        // A bad address never works, so it isn't retried. Account or limit trouble stops this run and is retried on the next one.
+        await rpc("svc_finish", { sid: m.id, new_status: r.status === 400 || r.status === 422 ? "dead" : "failed", why: `${r.status} ${t}` });
+        if ([401, 403, 429].includes(r.status)) halt = `Stopped: ${r.status} ${t}`.slice(0, 300);
+      }
+    } catch (e) { failed++; await rpc("svc_finish", { sid: m.id, new_status: "failed", why: String(e) }).catch(() => {}); }
+    await new Promise((ok) => setTimeout(ok, Number(Deno.env.get("GAP_MS") ?? 600)));
+  }
+  await fetch(`${URL_}/rest/v1/sender_runs`, { method: "POST", headers: keyHeaders, body: JSON.stringify({ sent, failed, note: halt || null }) }).then((r) => r.body?.cancel());
+  return { sent, failed };
+}
+async function adminUser(req: Request) {
+  const r = await fetch(`${URL_}/auth/v1/user`, { headers: { apikey: KEY, Authorization: req.headers.get("Authorization") ?? "" } });
+  if (!r.ok) { await r.body?.cancel(); return null; }
+  const u = await r.json();
+  return u?.id && await rpc("svc_is_admin", { uid: u.id }) ? u as { id: string; email: string } : null;
+}
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: cors });
+  if (req.method !== "POST") return reply({ error: "Not found" }, 404);
+  try {
+    // One-click unsubscribe, pressed inside Gmail or Outlook
+    const stop = new URL(req.url).searchParams.get("stop");
+    if (stop) { if (UUID.test(stop)) await rpc("svc_link", { tok: stop, what: "stop" }); return reply({ ok: true }); }
+    // Scheduled sending
+    const given = req.headers.get("x-cron-secret");
+    if (given !== null) {
+      const secret = Deno.env.get("CRON_SECRET");
+      if (!secret || secret.length < 20 || given !== secret) return reply({ error: "Not allowed" }, 401);
+      const job = sendDue(), edge = (globalThis as { EdgeRuntime?: { waitUntil(p: Promise<unknown>): void } }).EdgeRuntime;
+      if (edge) { edge.waitUntil(job.catch((e) => console.error(e))); return reply({ started: true }, 202); }
+      return reply(await job);
+    }
+    const b = await req.json().catch(() => ({}));
+    if (["info", "open", "stop"].includes(b.action)) {
+      const r = UUID.test(b.token ?? "") ? await rpc("svc_link", { tok: b.token, what: b.action }) : null;
+      return r ? reply(r) : reply({ error: "This link isn’t valid." }, 404);
+    }
+    const me = await adminUser(req);
+    if (!me) return reply({ error: "Not allowed" }, 401);
+    if (b.action === "add_login") {
+      const email = String(b.email ?? "").trim().toLowerCase();
+      const r = await fetch(`${URL_}/auth/v1/admin/users`, { method: "POST", headers: { ...keyHeaders, Authorization: `Bearer ${KEY}` }, body: JSON.stringify({ email, email_confirm: true }) });
+      const t = await r.text();
+      if (!r.ok && !/exist|registered/i.test(t)) return reply({ error: "Supabase couldn’t create that login. Check the email address." }, 400);
+      await rpc("svc_add_member", { bid: b.business_id, login: email });
+      return reply({ ok: true });
+    }
+    if (b.action === "test") {
+      const m = b.mail as Mail;
+      for (const step of ["thanks", "ask", "remind"]) {
+        const mail = compose({ ...m, ...{ step, token: "00000000-0000-0000-0000-000000000000", email: me.email, name: "Sam Sample", job: "House wash", template: b.templates[step] } });
+        const r = await post({ ...mail, subject: `[Test] ${mail.subject}` }, crypto.randomUUID()), t = await r.text();
+        if (!r.ok) return reply({ error: `The email service refused the test: ${t.slice(0, 200)}` }, 400);
+        await new Promise((ok) => setTimeout(ok, 600));
+      }
+      return reply({ ok: true, to: me.email });
+    }
+    return reply({ error: "Not found" }, 404);
+  } catch (e) { console.error(e); return reply({ error: "Something went wrong. Please try again." }, 500); }
+});
