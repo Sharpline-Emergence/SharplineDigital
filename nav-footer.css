@@ -125,7 +125,7 @@
   border-radius: 1px;
   flex-shrink: 0;
 }
-.footer-links { display: flex; gap: 1.5rem; }
+.footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem 1.5rem; }
 .footer-links a {
   font-size: 0.78rem;
   color: #8aa5bd;
