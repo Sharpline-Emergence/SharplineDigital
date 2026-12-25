@@ -554,6 +554,15 @@
 
     function goBack(step) { showStep(step - 1); }
 
+    // Links like /quote.html?package=google-tuneup arrive with that package already chosen
+    (function () {
+      const wanted = new URLSearchParams(window.location.search).get('package');
+      const radio = [...document.querySelectorAll('[name="package"]')].find(r => r.value === wanted);
+      if (!radio) return;
+      selectRadio(radio.closest('.option-label'), 'package', wanted);
+      if (wanted === 'google-tuneup') document.querySelector('h1').textContent = 'Get Your Google Tuneup';
+    })();
+
     function submitForm() {
       let ok = true;
       const name = document.getElementById('contactName').value.trim();
