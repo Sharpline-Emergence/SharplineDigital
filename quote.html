@@ -300,7 +300,7 @@
       <p class="step-sub">Select all that apply.</p>
       <div class="options-grid">
         <label class="option-label radio" onclick="selectRadio(this,'bizStatus','new')">
-          <input type="radio" name="bizStatus" value="new"><span class="option-check"></span>&#127995; New business
+          <input type="radio" name="bizStatus" value="new"><span class="option-check"></span>&#127793; New business
         </label>
         <label class="option-label radio" onclick="selectRadio(this,'bizStatus','existing')">
           <input type="radio" name="bizStatus" value="existing"><span class="option-check"></span>&#128200; Existing business
@@ -363,7 +363,7 @@
         <label class="option-label radio" onclick="selectRadio(this,'package','unsure')"><input type="radio" name="package" value="unsure"><span class="option-check"></span><div><strong>Not sure yet</strong> &mdash; I&rsquo;d like advice</div></label>
       </div>
       <div id="packageError" class="error-msg">Please select a package option.</div>
-      <div style="margin-top:1.5rem;">
+      <div id="addonsBlock" style="margin-top:1.5rem;">
         <p class="step-sub" style="margin-bottom:0.8rem;">Any add-ons? <em style="font-style:normal;color:var(--text-mid)">(optional)</em></p>
         <div class="options-grid">
           <label class="option-label addon-label"><input type="checkbox" name="addons" value="ecommerce"><span class="option-check"></span>&#128722; E-commerce store</label>
@@ -483,15 +483,26 @@
 </div>
 
   <script>
-    const TOTAL_STEPS = 5;
     let currentStep = 1;
     const formData = {};
     const activeMethods = {};
+    let cameForTuneup = false;
+
+    // Google Tuneup customers skip the website-only steps. If they arrived from a
+    // Tuneup link, the package is already chosen, so they skip that step too.
+    function isTuneup() { return formData.package === 'google-tuneup'; }
+    function getSteps() {
+      if (cameForTuneup) return [1, 2, 5];
+      return isTuneup() ? [1, 2, 3, 5] : [1, 2, 3, 4, 5];
+    }
 
     function updateProgress(step) {
-      const pct = Math.round((step / TOTAL_STEPS) * 100);
+      const steps = getSteps();
+      const pos = steps.indexOf(step) + 1;
+      const pct = Math.round((pos / steps.length) * 100);
       document.getElementById('progressFill').style.width = pct + '%';
-      document.getElementById('stepLabel').textContent = 'Step ' + step + ' of ' + TOTAL_STEPS;
+      document.getElementById('stepLabel').textContent = 'Step ' + pos + ' of ' + steps.length;
+      document.querySelector('#step' + step + ' .step-badge').textContent = 'Step ' + pos;
       document.getElementById('stepPct').textContent = pct + '%';
     }
 
@@ -508,6 +519,11 @@
       formData[name] = value;
       if (name === 'hasWebsite') document.getElementById('currentUrlField').style.display = value === 'yes' ? 'block' : 'none';
       if (name === 'bizCat') document.getElementById('bizCatOtherField').style.display = value === 'other' ? 'block' : 'none';
+      if (name === 'package') {
+        document.getElementById('addonsBlock').style.display = isTuneup() ? 'none' : 'block';
+        document.getElementById('extraNotes').placeholder = isTuneup() ? 'Which town are you in? Do you already have a Google profile?' : 'Timeline, budget range, specific features...';
+        updateProgress(currentStep);
+      }
       hideError(name + 'Error');
     }
 
@@ -549,10 +565,14 @@
         formData.inspo2 = document.getElementById('inspo2').value;
         formData.styleNotes = document.getElementById('styleNotes').value;
       }
-      showStep(step + 1);
+      const steps = getSteps();
+      showStep(steps[steps.indexOf(step) + 1]);
     }
 
-    function goBack(step) { showStep(step - 1); }
+    function goBack(step) {
+      const steps = getSteps();
+      showStep(steps[steps.indexOf(step) - 1]);
+    }
 
     // Links like /quote.html?package=google-tuneup arrive with that package already chosen
     (function () {
@@ -560,7 +580,13 @@
       const radio = [...document.querySelectorAll('[name="package"]')].find(r => r.value === wanted);
       if (!radio) return;
       selectRadio(radio.closest('.option-label'), 'package', wanted);
-      if (wanted === 'google-tuneup') document.querySelector('h1').textContent = 'Get Your Google Tuneup';
+      if (wanted === 'google-tuneup') {
+        cameForTuneup = true;
+        document.querySelector('h1').textContent = 'Get Your Google Tuneup';
+        document.querySelector('.hero-strip .eyebrow').textContent = 'No obligation';
+        document.querySelector('.hero-strip p').innerHTML = '$475 +GST, one-time. Answer a few quick questions and we&rsquo;ll be in touch within one business day.<br><a href="/quote.html" style="color:#2ec4a9;">Need a website instead?</a>';
+        updateProgress(currentStep);
+      }
     })();
 
     function submitForm() {
@@ -581,6 +607,9 @@
       formData.phone        = activeMethods.phone ? document.getElementById('phoneNum').value + (document.getElementById('phoneTime').value ? ' (best time: ' + document.getElementById('phoneTime').value + ')' : '') : '';
       formData.email        = activeMethods.email ? document.getElementById('emailAddr').value : '';
       formData.extraNotes   = document.getElementById('extraNotes').value;
+
+      // Drop website-only answers left over if they switched to the Tuneup
+      if (isTuneup()) formData.addons = formData.inspo1 = formData.inspo2 = formData.styleNotes = '';
 
       const btn = document.getElementById('submitBtn');
       btn.disabled = true;
