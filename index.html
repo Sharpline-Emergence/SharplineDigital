@@ -422,7 +422,7 @@
 
     .pkg-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       align-items: start;
       gap: 1.2rem;
       margin-top: 3rem;
@@ -548,16 +548,8 @@
       font-weight: 300;
     }
     .pkg-check { color: var(--teal); flex-shrink: 0; }
-    /* Google Tuneup: full-width card under the three plans */
-    .pkg-card.wide {
-      grid-column: 1 / -1;
-      display: grid;
-      grid-template-columns: 1fr 1.6fr;
-      gap: 0.5rem 2.5rem;
-      margin-top: 0.6rem;
-    }
-    .pkg-card.wide .pkg-gst { margin-bottom: 0; }
-    .pkg-card.wide .pkg-desc { margin-bottom: 0.8rem; }
+    /* Four cards side by side need more room than the standard 960px column */
+    .packages-section .container { max-width: 1240px; }
     .pkg-note { font-size: 0.8rem; color: var(--muted); font-weight: 300; line-height: 1.6; margin-top: 0.9rem; }
     .pkg-note a { color: var(--teal); text-underline-offset: 2px; }
 
@@ -722,11 +714,13 @@
     }
 
     /* ─── RESPONSIVE ─── */
+    @media (max-width: 1160px) {
+      .packages-section .container { max-width: 960px; }
+      .pkg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 2rem; }
+    }
     @media (max-width: 900px) {
       .pkg-grid { grid-template-columns: 1fr; max-width: 520px; }
       .pkg-card.featured { order: -1; }
-      .pkg-card.wide { display: block; }
-      .pkg-card.wide .pkg-desc { margin-top: 1rem; }
     }
     @media (max-width: 768px) {
       /* .nav / .nav-links / .nav-toggle responsive rules inlined below (was /nav-footer.css) */
@@ -1152,24 +1146,20 @@
           </ul>
         </div>
 
-        <div class="pkg-card wide fade-up" id="google-tuneup">
+        <div class="pkg-card fade-up" id="google-tuneup">
           <div class="pkg-flag">No website needed</div>
-          <div>
-            <div class="pkg-name">Google Tuneup</div>
-            <div class="pkg-tagline">Get found. Start getting reviews.</div>
-            <div class="pkg-price">$475 <span>+GST one-time</span></div>
-            <div class="pkg-gst">For one business location</div>
-          </div>
-          <div>
-            <p class="pkg-desc">We set up a new Google Business Profile for you, or fix the one you have, so local customers can find you on Google Search and Maps.</p>
-            <ul class="pkg-features">
-              <li><span class="pkg-check">&#10003;</span> New profile set up, or your existing one corrected</li>
-              <li><span class="pkg-check">&#10003;</span> Services, hours, service area and photos filled in</li>
-              <li><span class="pkg-check">&#10003;</span> A direct review link and QR code to share with customers</li>
-              <li><span class="pkg-check">&#10003;</span> You stay the owner of the profile</li>
-            </ul>
-            <p class="pkg-note">Want us to keep your reviews coming in afterwards? That&rsquo;s part of the <a href="/fine-print.html#care-plan">Care Plan</a>.</p>
-          </div>
+          <div class="pkg-name">Google Tuneup</div>
+          <div class="pkg-tagline">Get found. Start getting reviews.</div>
+          <div class="pkg-price">$475 <span>+GST one-time</span></div>
+          <div class="pkg-gst">For one business location</div>
+          <p class="pkg-desc">We set up a new Google Business Profile for you, or fix the one you have, so local customers can find you on Google Search and Maps.</p>
+          <ul class="pkg-features">
+            <li><span class="pkg-check">&#10003;</span> New profile set up, or your existing one corrected</li>
+            <li><span class="pkg-check">&#10003;</span> Services, hours, service area and photos filled in</li>
+            <li><span class="pkg-check">&#10003;</span> A direct review link and QR code to share with customers</li>
+            <li><span class="pkg-check">&#10003;</span> You stay the owner of the profile</li>
+          </ul>
+          <p class="pkg-note">Want us to keep your reviews coming in afterwards? That&rsquo;s part of the <a href="/fine-print.html#care-plan">Care Plan</a>.</p>
         </div>
 
       </div>
