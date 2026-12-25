@@ -23,6 +23,13 @@
  * Active-page highlighting: the nav link matching the current path
  * automatically gets class="active" — no per-page markup needed.
  */
+// Leaves Peter's own visits out of Google Analytics, in any browser where he
+// switched counting off at /sandbox/my-visits.html. This runs before Analytics
+// loads, because every page waits until after 'load' to fetch it.
+try {
+  if (localStorage.getItem('sl-dont-count') === 'yes') window['ga-disable-G-SN2ZMHV0FJ'] = true;
+} catch (e) { /* storage blocked: the visit is counted as normal */ }
+
 (function () {
   function highlightActiveLink() {
     var path = window.location.pathname.replace(/\/$/, '') || '/';

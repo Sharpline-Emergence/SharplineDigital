@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>My visits | Sharpline Digital</title>
+  <style>
+    @font-face { font-family: 'Outfit'; font-weight: 300 900; font-display: swap; src: url('/fonts/outfit.woff2') format('woff2'); }
+    @font-face { font-family: 'DM Sans'; font-weight: 300 500; font-display: swap; src: url('/fonts/dm-sans.woff2') format('woff2'); }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #fff; color: #0a1628; font: 17px/1.55 'DM Sans', system-ui, sans-serif; }
+    header { background: #0a1628; color: #fff; padding: 20px 24px; font: 800 23px Outfit, sans-serif; }
+    header b { color: #2ec4a9; }
+    main { max-width: 620px; margin: 0 auto; padding: 48px 24px; }
+    h1 { font: 800 clamp(30px, 6vw, 42px)/1.1 Outfit, sans-serif; margin: 0 0 16px; }
+    button { font: inherit; font-weight: 500; min-height: 48px; padding: 10px 22px; border: 0; border-radius: 4px; background: #2ec4a9; color: #0a1628; cursor: pointer; }
+    :focus-visible { outline: 3px solid #0c6f5f; outline-offset: 3px; }
+    .small { color: #4b5a6e; font-size: 15px; margin-top: 32px; }
+  </style>
+</head>
+<body>
+  <header><b>Sharpline</b>Digital</header>
+  <main>
+    <h1 id="status" role="status">Checking…</h1>
+    <p id="detail"></p>
+    <p><button id="toggle" type="button" hidden></button></p>
+    <p class="small">This covers one browser on one device. Repeat it in each browser you use, on your phone too. Private windows, or clearing your cookies and site data, turn counting back on.</p>
+  </main>
+  <script>
+    (function () {
+      var KEY = 'sl-dont-count', $ = function (id) { return document.getElementById(id); };
+      function draw() {
+        var off = localStorage.getItem(KEY) === 'yes';
+        $('status').textContent = off ? 'Your visits are not counted' : 'Your visits are being counted';
+        $('detail').textContent = off ? 'Google Analytics ignores this browser on sharplinedigital.com.' : 'Google Analytics treats this browser like any other visitor.';
+        $('toggle').textContent = off ? 'Start counting my visits' : 'Stop counting my visits';
+        $('toggle').hidden = false;
+      }
+      try {
+        draw();
+        $('toggle').onclick = function () {
+          if (localStorage.getItem(KEY) === 'yes') localStorage.removeItem(KEY); else localStorage.setItem(KEY, 'yes');
+          draw();
+        };
+      } catch (e) {
+        $('status').textContent = 'This browser blocks saved settings';
+        $('detail').textContent = 'Allow cookies and site data for sharplinedigital.com, then reload this page.';
+      }
+    })();
+  </script>
+</body>
+</html>
