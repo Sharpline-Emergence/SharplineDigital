@@ -1049,6 +1049,36 @@
     </div>
   </section>
 
+  <!-- INTRO VIDEO (YouTube only loads after someone clicks play) -->
+  <section style="background:#ffffff; padding:64px 24px; text-align:center;">
+    <div style="max-width:800px; margin:0 auto;">
+      <div class="section-label">Meet Peter</div>
+      <h2 class="section-title" style="margin-bottom:28px;">Why I build websites you&nbsp;own.</h2>
+      <div id="intro-video" style="position:relative; aspect-ratio:16/9; border-radius:14px; overflow:hidden; background:#0a1628; box-shadow:0 14px 40px rgba(10,22,40,0.18);">
+        <a href="https://www.youtube.com/watch?v=ECqRU2ESmMs" aria-label="Play video: Peter from Sharpline Digital, 1 minute 22 seconds" style="display:block; width:100%; height:100%;">
+          <img src="/images/intro-video.jpg" alt="Peter from Sharpline Digital. Text reads: $2,000 gone. No website. No code." width="1280" height="720" loading="lazy" style="display:block; width:100%; height:100%; object-fit:cover;">
+          <span aria-hidden="true" style="position:absolute; right:4%; bottom:7%; width:clamp(52px,10%,80px); aspect-ratio:1; border-radius:50%; background:#2ec4a9; box-shadow:0 6px 24px rgba(0,0,0,0.35);">
+            <svg viewBox="0 0 76 76" style="display:block; width:100%; height:100%;"><path d="M30 23v30l25-15z" fill="#0a1628"/></svg>
+          </span>
+        </a>
+      </div>
+    </div>
+    <script>
+      document.querySelector('#intro-video a').addEventListener('click', function (e) {
+        e.preventDefault();
+        var f = document.createElement('iframe');
+        f.src = 'https://www.youtube-nocookie.com/embed/ECqRU2ESmMs?autoplay=1&rel=0';
+        f.title = 'Sharpline Digital intro video';
+        f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        f.allowFullscreen = true;
+        f.referrerPolicy = 'strict-origin-when-cross-origin';
+        f.style.cssText = 'position:absolute; inset:0; width:100%; height:100%; border:0;';
+        this.replaceWith(f);
+        f.focus();
+      });
+    </script>
+  </section>
+
   <!-- WHY SHARPLINE -->
   <section class="why-section" id="services">
     <div class="container">
